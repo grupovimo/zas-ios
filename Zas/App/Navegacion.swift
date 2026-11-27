@@ -142,6 +142,9 @@ struct PilaPestana<Raiz: View>: View {
         @Bindable var e = estado
         NavigationStack(path: Binding(get: { e.rutas[pestana] ?? [] }, set: { e.rutas[pestana] = $0 })) {
             raiz()
+                .medirSafeAreaInferior(pestana.rawValue)
+                .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: BarraPestanas.alto) }
+                .defaultScrollAnchor(Arranque.alFinal ? .bottom : nil)
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Ruta.self) { DestinoRuta(ruta: $0) }
         }
@@ -151,6 +154,8 @@ struct PilaPestana<Raiz: View>: View {
 /// La barra de pestañas del diseño (.tabs): Inicio, Tarjeta, Pagar (amarillo, al centro y más alto), Actividad y Vos.
 struct BarraPestanas: View {
     @Environment(Estado.self) private var estado
+    /// Lo que la barra tapa arriba del safe area: 56 de barra y 16 del botón Pagar, que sobresale.
+    static let alto: CGFloat = 72
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
@@ -225,5 +230,17 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
 
     public func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
         viewControllers.count > 1
+    }
+}
+
+/// Cuánto safe area inferior recibe la raíz de cada pestaña (lo leen los tests de humo).
+@MainActor
+enum RegistroSafeArea {
+    static var inferior: [String: CGFloat] = [:]
+}
+
+extension View {
+    func medirSafeAreaInferior(_ clave: String) -> some View {
+        onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { RegistroSafeArea.inferior[clave] = $0 }
     }
 }

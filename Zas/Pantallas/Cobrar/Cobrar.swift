@@ -40,7 +40,7 @@ struct CobrarPantalla: View {
             withAnimation { monto = nil }
         }
         .padding(.top, 14)
-        HStack(spacing: 10) {
+        FilaOPila {
             if let i = imagen(de: TarjetaQR(nombre: estado.usuario.nombreCompleto, contenido: contenidoQR, monto: monto, compartible: true) {} quitar: {}
                 .padding(20).background(Color.marfil), ancho: 360) {
                 ShareLink(item: ImagenCompartible(imagen: i, nombre: "Mi QR de zas"),
@@ -221,7 +221,7 @@ private struct CobrarConLink: View {
                         HStack(spacing: 12) {
                             Avatar(icono: "link")
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(l.concepto).font(.jakarta(15, .bold)).foregroundStyle(Color.texto).lineLimit(1)
+                                Text(l.concepto).font(.jakarta(15, .bold)).foregroundStyle(Color.texto).lineLimit(2)
                                 Text(l.centavos.map { Formato.plata($0) } ?? "Monto libre").font(.jakarta(13)).monospacedDigit().foregroundStyle(Color.sec)
                             }
                             Spacer()

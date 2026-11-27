@@ -540,6 +540,7 @@ struct Etiqueta: View {
             .font(.jakarta(12, .bold, relativo: .caption))
             .foregroundStyle(frente)
             .lineLimit(1)
+            .fixedSize()
             .padding(.horizontal, 9)
             .frame(height: 24)
             .background(Capsule().fill(fondo))
@@ -696,5 +697,17 @@ struct FranjaSinConexion: View {
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.rojoSuave))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Botones lado a lado; si no entran (iPhone chico o letra grande), uno abajo del otro. Así nunca se parten palabras.
+struct FilaOPila<C: View>: View {
+    var espacio: CGFloat = 10
+    @ViewBuilder var contenido: () -> C
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: espacio) { contenido() }
+            VStack(spacing: espacio) { contenido() }
+        }
     }
 }

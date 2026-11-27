@@ -96,40 +96,50 @@ struct DetalleDescuento: View {
 
     var body: some View {
         if let d = estado.panel.descuentos.first(where: { $0.id == id }), let c = estado.comercio(d.comercioID) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 12) {
-                    Avatar(texto: d.iniciales, tamano: 52, estilo: .oscuro)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(d.nombre).font(.jakarta(18, .extra)).tracking(-0.3).foregroundStyle(Color.texto)
-                        Text(c.direccion + " · " + DescuentosPantalla.distancia(d.metros)).font(.jakarta(13)).foregroundStyle(Color.sec)
+            // Hoja a media altura: el detalle scrollea y el botón queda siempre a la vista abajo.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 12) {
+                        Avatar(texto: d.iniciales, tamano: 52, estilo: .oscuro)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(d.nombre).font(.jakarta(18, .extra)).tracking(-0.3).foregroundStyle(Color.texto)
+                            Text(c.direccion + " · " + DescuentosPantalla.distancia(d.metros)).font(.jakarta(13)).foregroundStyle(Color.sec)
+                        }
                     }
+                    .padding(.top, 26)
+                    detalle(d)
+                    Text("El descuento se ve en el ticket antes de pagar. No hay que hacer nada más.").parrafo(13.5).padding(.top, 12)
                 }
-                .padding(.top, 26)
-                VStack(spacing: 0) {
-                    linea("Descuento", String(d.porcentaje) + Formato.nbsp + "%")
-                    Separador()
-                    linea("Cuándo", d.cuando.capitalizandoPrimera)
-                    Separador()
-                    linea("Tope", Formato.plata(d.tope, centavos: false) + " por semana")
-                    Separador()
-                    linea("Cómo", d.conTarjeta ? "Con tu tarjeta zas" : "Pagando con QR de zas")
-                }
-                .caja()
-                .padding(.top, 18)
-                Text("El descuento se ve en el ticket antes de pagar. No hay que hacer nada más.").parrafo(13.5).padding(.top, 12)
-                Spacer(minLength: 16)
-                Button {
-                    estado.abrir(.pagar(c.id))
-                } label: {
-                    Label { Text("Pagar ahí con QR") } icon: { Icono("scan", tamano: 17, peso: .semibold) }
-                }
-                .buttonStyle(.principal)
-                .padding(.bottom, 10)
+                .padding(.horizontal, 20).padding(.bottom, 16)
             }
-            .padding(.horizontal, 20)
+            .scrollBounceBehavior(.basedOnSize)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                PieBotones {
+                    Button {
+                        estado.abrir(.pagar(c.id))
+                    } label: {
+                        Label { Text("Pagar ahí con QR") } icon: { Icono("scan", tamano: 17, peso: .semibold) }
+                    }
+                    .buttonStyle(.principal)
+                }
+            }
         } else {
             Vacio(titulo: "Ese descuento ya no está", texto: "Mirá los otros de tu barrio.")
         }
+    }
+
+    private func detalle(_ d: Descuento) -> some View {
+        VStack(spacing: 0) {
+            linea("Descuento", String(d.porcentaje) + Formato.nbsp + "%")
+            Separador()
+            linea("Cuándo", d.cuando.capitalizandoPrimera)
+            Separador()
+            linea("Tope", Formato.plata(d.tope, centavos: false) + " por semana")
+            Separador()
+            linea("Cómo", d.conTarjeta ? "Con tu tarjeta zas" : "Pagando con QR de zas")
+        }
+        .caja()
+        .padding(.top, 18)
     }
 
     private func linea(_ k: String, _ v: String) -> some View {

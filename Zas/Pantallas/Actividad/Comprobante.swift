@@ -14,7 +14,7 @@ struct ComprobanteVista: View {
                         .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 16)
                 }
                 PieBotones {
-                    HStack(spacing: 10) {
+                    FilaOPila {
                         if let i = imagen(de: HojaComprobante(m: m, usuario: estado.usuario).padding(16).background(Color.marfil), ancho: 390) {
                             ShareLink(item: ImagenCompartible(imagen: i, nombre: "Comprobante zas " + m.id),
                                       preview: SharePreview("Comprobante", image: Image(uiImage: i))) {

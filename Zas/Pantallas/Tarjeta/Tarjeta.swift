@@ -266,29 +266,35 @@ struct LimiteCompraPantalla: View {
     private let opciones: [Centavos] = [10_000_000, 30_000_000, 50_000_000, 100_000_000]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Límite por compra").font(.jakarta(22, .extra)).tracking(-0.4).foregroundStyle(Color.texto).padding(.top, 26)
-            Text("Lo máximo que se puede gastar en una sola compra con tu tarjeta.").parrafo().padding(.top, 6).padding(.bottom, 16)
-            VStack(spacing: 8) {
-                ForEach(opciones, id: \.self) { o in
-                    OpcionMedio(titulo: Formato.plata(o), detalle: o == 30_000_000 ? "El que viene de fábrica" : o > 50_000_000 ? "Para compras grandes" : "Por compra",
-                                elegida: elegido == o) { elegido = o } derecha: { EmptyView() }
+        // Sube como hoja a media altura: el contenido scrollea y «Guardar» queda siempre a la vista abajo.
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Límite por compra").font(.jakarta(22, .extra)).tracking(-0.4).foregroundStyle(Color.texto).padding(.top, 26)
+                Text("Lo máximo que se puede gastar en una sola compra con tu tarjeta.").parrafo().padding(.top, 6).padding(.bottom, 16)
+                VStack(spacing: 8) {
+                    ForEach(opciones, id: \.self) { o in
+                        OpcionMedio(titulo: Formato.plata(o), detalle: o == 30_000_000 ? "El que viene de fábrica" : o > 50_000_000 ? "Para compras grandes" : "Por compra",
+                                    elegida: elegido == o) { elegido = o } derecha: { EmptyView() }
+                    }
                 }
             }
-            Spacer(minLength: 16)
-            Button("Guardar") {
-                guard var t = estado.tarjetaVirtual else { return }
-                t.limitePorCompra = elegido
-                Task {
-                    await estado.guardarTarjeta(t)
-                    estado.cerrarModales()
-                    estado.avisar("Listo, hasta " + Formato.plata(elegido, centavos: false) + " por compra")
-                }
-            }
-            .buttonStyle(.principal)
-            .padding(.bottom, 10)
+            .padding(.horizontal, 20).padding(.bottom, 16)
         }
-        .padding(.horizontal, 20)
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            PieBotones {
+                Button("Guardar") {
+                    guard var t = estado.tarjetaVirtual else { return }
+                    t.limitePorCompra = elegido
+                    Task {
+                        await estado.guardarTarjeta(t)
+                        estado.cerrarModales()
+                        estado.avisar("Listo, hasta " + Formato.plata(elegido, centavos: false) + " por compra")
+                    }
+                }
+                .buttonStyle(.principal)
+            }
+        }
         .onAppear { elegido = estado.tarjetaVirtual?.limitePorCompra ?? 30_000_000 }
     }
 }

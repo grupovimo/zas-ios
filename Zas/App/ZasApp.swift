@@ -157,7 +157,9 @@ struct AppPrincipal: View {
                 .opacity(estado.pestana == .vos ? 1 : 0)
                 .allowsHitTesting(estado.pestana == .vos)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        // La barra flota abajo; el lugar que ocupa lo reserva cada pila adentro de su NavigationStack (PilaPestana),
+        // porque un safeAreaInset puesto acá afuera no les llega y el final de cada pantalla quedaba tapado.
+        .overlay(alignment: .bottom) {
             if (estado.rutas[estado.pestana] ?? []).isEmpty {
                 BarraPestanas().transition(.move(edge: .bottom))
             }
@@ -188,6 +190,8 @@ enum Arranque {
     // Se leen sólo de los argumentos: «cuentaNueva» también se guarda en UserDefaults y no tiene que arrastrarse.
     static var cuentaNueva: Bool { argumento("cuentaNueva") ?? false }
     static var sinConexion: Bool { argumento("sinConexion") ?? false }
+    /// `-alFinal YES`: las listas arrancan abajo de todo (para capturar el final de cada pantalla).
+    static var alFinal: Bool { argumento("alFinal") ?? false }
 
     private static func argumento(_ n: String) -> Bool? {
         let a = ProcessInfo.processInfo.arguments

@@ -156,7 +156,7 @@ private struct BuscarDestino: View {
         HStack(spacing: 12) {
             Avatar(icono: "copiar", estilo: .borde)
             VStack(alignment: .leading, spacing: 1) {
-                Text(DatosDeMuestra.aliasCopiado).font(.jakarta(14.5, .bold)).foregroundStyle(Color.texto)
+                Text(DatosDeMuestra.aliasCopiado).font(.jakarta(14.5, .bold)).foregroundStyle(Color.texto).lineLimit(1).minimumScaleFactor(0.7)
                 Text("Lo copiaste recién").font(.jakarta(13)).foregroundStyle(Color.sec)
             }
             Spacer()

@@ -130,6 +130,25 @@ final class PantallasTests: XCTestCase {
 
     func testRaizConPestanas() { montar(AppPrincipal()) }
     func testRaizCuentaNueva() { montar(AppPrincipal(), nueva: true) }
+    /// La barra de pestañas no tapa el final de ninguna pestaña: cada raíz recibe abajo, como mínimo, el alto de la barra.
+    /// (Un safeAreaInset puesto afuera de las NavigationStack no les llegaba y el final quedaba detrás de la barra.)
+    func testLaBarraNoTapaElFinal() {
+        RegistroSafeArea.inferior = [:]
+        let e = estadoDeMuestra()
+        let escena = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        let v = escena.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: CGRect(x: 0, y: 0, width: 375, height: 812))
+        let host = UIHostingController(rootView: AppPrincipal().environment(e))
+        v.rootViewController = host
+        v.makeKeyAndVisible()
+        ventana = v
+        RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+        let base = v.safeAreaInsets.bottom
+        for p in Pestana.allCases {
+            let medido = RegistroSafeArea.inferior[p.rawValue]
+            XCTAssertNotNil(medido, "no se midió \(p.rawValue)")
+            XCTAssertGreaterThanOrEqual(medido ?? 0, base + BarraPestanas.alto - 0.5, "la barra tapa el final de \(p.rawValue)")
+        }
+    }
     func testBarra() { montar(VStack { Spacer(); BarraPestanas() }) }
     func testComponentes() {
         montar(ScrollView {
